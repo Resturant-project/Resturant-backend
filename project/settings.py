@@ -4,10 +4,11 @@ Django settings for QR Restaurant backend (Supabase PostgreSQL + DRF).
 
 import os
 from pathlib import Path
-from urllib.parse import quote_plus
 
 import dj_database_url
 from dotenv import load_dotenv
+
+from core.db_url import resolve_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -71,22 +72,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'project.wsgi.application'
 
 
-def _resolve_database_url() -> str | None:
-    explicit = (os.getenv('DATABASE_URL') or '').strip()
-    if explicit and 'YOUR_' not in explicit and '[YOUR' not in explicit and 'PROJECT_REF' not in explicit:
-        return explicit
-
-    password = (os.getenv('SUPABASE_DB_PASSWORD') or '').strip()
-    ref = (os.getenv('SUPABASE_PROJECT_REF') or '').strip()
-    if password and ref:
-        return (
-            f'postgresql://postgres:{quote_plus(password)}'
-            f'@db.{ref}.supabase.co:5432/postgres?sslmode=require'
-        )
-    return None
-
-
-_db_url = _resolve_database_url()
+_db_url = resolve_database_url()
 if _db_url:
     DATABASES = {
         'default': dj_database_url.parse(
